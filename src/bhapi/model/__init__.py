@@ -3,10 +3,11 @@ from sqlalchemy.ext.hybrid import hybrid_property
 import sqlalchemy.orm as so
 from typing import Optional, List
 
-import datetime, uuid, math
+import datetime, uuid, math, json
 from zoneinfo import ZoneInfo
 
 from bhapi import default_config
+from bhapi import fsa
 
 # Constraint naming convention
 constraint_naming_conventions = {
@@ -506,6 +507,55 @@ class IPNMessage(Base):
   # Relationship definitions
   member: so.Mapped[Optional["Member"]] = so.relationship(back_populates="ipn_messages")
   payments: so.Mapped[List["Payment"]] = so.relationship(back_populates="ipn_messages")
+
+  # Instance methods
+
+  ## Handle subscr_payment message
+  def subscr_payment(self):
+    pass
+
+  ## Handle subscr_failed message
+  def subscr_failed(self):
+    pass
+
+  ## Handle subscr_cancel message
+  def subscr_cancel(self):
+    pass
+
+  ## Process IPN message
+  def process(self, log_not_found=False):
+    # Load in raw parameters
+    params = json.loads(self.raw)
+
+    # Isolate necessary information for further processing
+    paypal_transaction_type = params["txn_type"]
+    paypal_payer_email = self.payer_email
+
+    # Find a corresponding Member for this payment
+    member = fsa.session.scalars(sa.select(Member).where(sa.or_(Member.email == paypal_payer_email, Member.paypal_email == paypal_payer_email))).all()
+
+    # Check number of results
+    if len(member) == 0:
+      # No members found
+      return False
+    elif len(member) > 1:
+      # More than one member found
+      return False
+    elif len(member) == 1:
+      # Exactly one member found
+      # Add member_id to this instance of the object
+      self.member_id = member[0].member_id
+
+      # Process based on transaction type
+      if paypal_transaction_type == "echeck" or paypal_transaction_type == "subscr_payment":
+        self.subscr_payment()
+      elif paypal_transaction_type == "subscr_failed":
+        self.subscr_failed()
+      elif paypal_transaction_type == "subscr_cancel":
+        self.subscr_cancel()
+      else:
+        # Anything else can be ignored
+        pass
 
 # MemberCurse
 class MemberCurse(Base):
