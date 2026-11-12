@@ -53,7 +53,7 @@ def create_app():
   root_logger.setLevel(logging.getLevelNamesMapping()[app.config.get("BHAPI_LOG_LEVEL", "WARNING")])
 
   # Log startup messages
-  app.logger.info(f"{app_meta.app_name} version {app_meta.app_version} started")
+  app.logger.info(f"{app_meta.app_name} ({app_meta.app_short_name}) version {app_meta.app_version} started")
   app.logger.info(f"Application instance path: {app.instance_path}")
   app.logger.info(f"Package root path: {app.root_path}")
   
