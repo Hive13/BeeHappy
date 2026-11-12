@@ -1,9 +1,7 @@
 #
 # BHAPI (aka BeeHappy) Application
 # 
-# Authors:
-# Drew Kirkman
-# Ryan Anderson
+# See AUTHORS.md in the project root for a list of authors
 #
 
 # Standard library module imports
