@@ -7,7 +7,11 @@ import datetime, uuid, math, json
 from zoneinfo import ZoneInfo
 
 from bhapi import default_config
-from bhapi import fsa
+#from bhapi import fsa
+
+# Default timestamp value
+def db_datetime_now():
+  return datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE))
 
 # Constraint naming convention
 constraint_naming_conventions = {
@@ -87,8 +91,8 @@ class Image(Base):
   image_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   image: so.Mapped[bytes] = so.mapped_column()
   thumbnail: so.Mapped[Optional[bytes]] = so.mapped_column()
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
-  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
+  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   content_type: so.Mapped[str] = so.mapped_column()
 
   # Relationship definitions
@@ -136,7 +140,7 @@ class Log(Base):
 
   # Table columns
   log_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
-  create_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  create_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   type: so.Mapped[str] = so.mapped_column()
   message: so.Mapped[str] = so.mapped_column(sa.Text)
 
@@ -232,15 +236,15 @@ class Member(Base):
   fname: so.Mapped[str] = so.mapped_column(sa.String(255))
   lname: so.Mapped[str] = so.mapped_column(sa.String(255))
   phone: so.Mapped[Optional[int]] = so.mapped_column(sa.BigInteger)
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
-  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
+  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   email: so.Mapped[str] = so.mapped_column(unique=True)
   encrypted_password: so.Mapped[str] = so.mapped_column()
   handle: so.Mapped[Optional[str]] = so.mapped_column(unique=True)
   vend_credits: so.Mapped[int] = so.mapped_column(default=0)
   vend_total: so.Mapped[int] = so.mapped_column(default=0)
   door_count: so.Mapped[Optional[int]] = so.mapped_column()
-  last_access: so.Mapped[Optional[datetime.datetime]] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  last_access: so.Mapped[Optional[datetime.datetime]] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   stripeToken: so.Mapped[Optional[str]] = so.mapped_column()
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   paypal_email: so.Mapped[Optional[str]] = so.mapped_column()
@@ -279,7 +283,7 @@ class Purchase(Base):
   # Table columns
   purchase_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
-  purchased_at: so.Mapped[datetime.date] = so.mapped_column(sa.Date, default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  purchased_at: so.Mapped[datetime.date] = so.mapped_column(sa.Date, default=db_datetime_now)
 
   # Relationship definitions
   member: so.Mapped["Member"] = so.relationship(back_populates="purchases")
@@ -290,7 +294,7 @@ class ResetToken(Base):
 
   # Table columns
   token_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   valid: so.Mapped[bool] = so.mapped_column(default=True)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
 
@@ -379,7 +383,7 @@ class SurveyResponse(Base):
   survey_response_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   survey_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("survey.survey_id"))
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
 
   # Relationship definitions
   survey: so.Mapped["Survey"] = so.relationship(back_populates="survey_responses")
@@ -394,7 +398,7 @@ class TempLog(Base):
   temp_log_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   item_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("item.item_id"))
   temperature: so.Mapped[int] = so.mapped_column()
-  create_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  create_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
 
   # Relationship definitions
   item: so.Mapped["Item"] = so.relationship(back_populates="temp_logs")
@@ -405,7 +409,7 @@ class VendLog(Base):
 
   # Table columns
   vend_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
-  vend_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  vend_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   device_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("device.device_id"))
   member_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("members.member_id"))
   vended: so.Mapped[bool] = so.mapped_column()
@@ -421,7 +425,7 @@ class AccessLog(Base):
 
   # Table columns
   access_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
-  access_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  access_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   item_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("item.item_id"))
   member_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("members.member_id"))
   granted: so.Mapped[bool] = so.mapped_column()
@@ -437,7 +441,7 @@ class Action(Base):
 
   # Table columns
   action_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
-  queued_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  queued_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   queuing_member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
   priority: so.Mapped[int] = so.mapped_column(default=1000)
   action_type: so.Mapped[str] = so.mapped_column()
@@ -462,8 +466,8 @@ class Application(Base):
   form_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("image.image_id"))
   topic_id: so.Mapped[Optional[str]] = so.mapped_column()
   picture_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("image.image_id"))
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
-  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
+  updated_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
   app_turned_in_at: so.Mapped[Optional[datetime.datetime]] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"))
   thread_message_id: so.Mapped[Optional[str]] = so.mapped_column()
@@ -484,7 +488,7 @@ class AuditLog(Base):
   audit_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   changing_member_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("members.member_id"))
   changed_member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
-  change_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  change_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   change_type: so.Mapped[str] = so.mapped_column()
   notes: so.Mapped[Optional[str]] = so.mapped_column()
 
@@ -511,7 +515,7 @@ class IPNMessage(Base):
   # Table columns
   ipn_message_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   member_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("members.member_id"))
-  received_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  received_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   txn_id: so.Mapped[Optional[str]] = so.mapped_column()
   payer_email: so.Mapped[str] = so.mapped_column()
   raw: so.Mapped[str] = so.mapped_column(sa.Text)
@@ -544,7 +548,7 @@ class IPNMessage(Base):
     paypal_payer_email = self.payer_email
 
     # Find a corresponding Member for this payment
-    member = fsa.session.scalars(sa.select(Member).where(sa.or_(Member.email == paypal_payer_email, Member.paypal_email == paypal_payer_email))).all()
+    #member = fsa.session.scalars(sa.select(Member).where(sa.or_(Member.email == paypal_payer_email, Member.paypal_email == paypal_payer_email))).all()
 
     # Check number of results
     if len(member) == 0:
@@ -577,7 +581,7 @@ class MemberCurse(Base):
   member_curse_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
   curse_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("curse.curse_id"))
-  issued_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  issued_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   lifted_at: so.Mapped[Optional[datetime.datetime]] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"))
   issuing_member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
   issuing_notes: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
@@ -616,7 +620,7 @@ class Payment(Base):
   payment_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
   ipn_message_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("ipn_message.ipn_message_id"))
-  payment_date: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  payment_date: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
 
   # Relationship definitions
   member: so.Mapped["Member"] = so.relationship(back_populates="payments")
@@ -645,7 +649,7 @@ class StorageRequest(Base):
   # Table columns
   request_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
   member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
-  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=datetime.datetime.now(tz=ZoneInfo(default_config.APP_TIMEZONE)))
+  created_at: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
   notes: so.Mapped[Optional[str]] = so.mapped_column(sa.Text)
   status: so.Mapped[str] = so.mapped_column(default="requested")
   slot_id: so.Mapped[Optional[uuid.UUID]] = so.mapped_column(sa.ForeignKey("storage_slot.slot_id"))
