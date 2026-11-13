@@ -297,6 +297,18 @@ class ResetToken(Base):
   # Relationship definitions
   member: so.Mapped["Member"] = so.relationship(back_populates="reset_tokens")
 
+# SignInLog
+class SignInLog(Base):
+  __tablename__ = "sign_in_log"
+
+  # Table columns
+  sign_in_id: so.Mapped[uuid.UUID] = so.mapped_column(primary_key=True, default=uuid.uuid4)
+  sign_in_time: so.Mapped[datetime.datetime] = so.mapped_column(sa.DateTime().with_variant(sa.TIMESTAMP(timezone=True), "postgresql"), default=db_datetime_now)
+  member_id: so.Mapped[uuid.UUID] = so.mapped_column(sa.ForeignKey("members.member_id"))
+  valid: so.Mapped[bool] = so.mapped_column()
+  remote_ip: so.Mapped[str] = so.mapped_column()
+  email: so.Mapped[str] = so.mapped_column()
+
 # SodaStatus
 class SodaStatus(Base):
   __tablename__ = "soda_status"
