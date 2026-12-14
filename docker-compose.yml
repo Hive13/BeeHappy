@@ -3,7 +3,7 @@ name: bhapi
 services:
 
   postgresql:
-    image: postgres:16-trixie
+    image: postgres:18-trixie
     restart: unless-stopped
     shm_size: 256mb
     environment:
@@ -16,12 +16,12 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5438:5432"
     networks:
       - bhapi-net
     volumes:
-      - pg-data:/var/lib/postgresql/data
-      - pg-backups:/dbdump
+      - ./persistent/pg-data:/var/lib/postgresql/data
+      - ./persistent/pg-backups:/dbdump
     configs:
       - source: pg-bhapi-init
         target: /docker-entrypoint-initdb.d/00-bhapi-init.sh
@@ -33,7 +33,7 @@ services:
     image: valkey/valkey:7.2
     restart: unless-stopped
     volumes:
-      - valkey-data:/data
+      - ./persistent/valkey-data:/data
     networks:
       - bhapi-net
     expose:
@@ -69,21 +69,13 @@ services:
     networks:
       - bhapi-net
     ports:
-      - "8050:80"
+      - "127.0.0.1:8088:80"
     configs:
       - source: nginx
         target: /etc/nginx/nginx.conf
 
 networks:
   bhapi-net:
-
-volumes:
-  # PostgreSQL data
-  pg-data:
-  # PostgreSQL backups
-  pg-backups:
-  # Valkey (Redis) data
-  valkey-data:
 
 configs:
   nginx:

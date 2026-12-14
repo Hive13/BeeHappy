@@ -19,6 +19,7 @@ instance/
 # BHAPI stack specific
 env/*-override.env
 secrets/
+persistent/
 
 # please forgive me for developing on a Mac sometimes
 .DS_Store
